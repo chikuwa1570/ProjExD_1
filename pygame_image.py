@@ -23,11 +23,20 @@ def main():
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
+        key_lst = pg.key.get_pressed()
         scroll -= 5
         if scroll <= -WIDTH:
             scroll = 0
         screen.blit(bg_img, [scroll, 0])
         screen.blit(bg_img2, [scroll + WIDTH, 0])
+        if key_lst[pg.K_UP]:
+            bird_rct.move_ip(0, -5)
+        if key_lst[pg.K_DOWN]:
+            bird_rct.move_ip(0, +5)
+        if key_lst[pg.K_LEFT]:
+            bird_rct.move_ip(-5, 0)
+        if key_lst[pg.K_RIGHT]:
+            bird_rct.move_ip(+5, 0)
         screen.blit(img, bird_rct)
         pg.display.update()
         tmr += 1
