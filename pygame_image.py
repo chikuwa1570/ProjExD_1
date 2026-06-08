@@ -15,8 +15,25 @@ def main():
     bg_img2 = pg.transform.flip(bg_img, True, False)
     img0 = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     img = pg.transform.flip(img0, True, False)
-    bird_rct = img.get_rect()
+    imgs = {
+        (+5, 0): img,
+        (+5, -5): pg.transform.rotozoom(img, 45, 0.9),
+        (0, -5): pg.transform.rotozoom(img, 90, 0.9),
+        (-5, -5): pg.transform.rotozoom(img0, -45, 0.9),
+        (-5, 0): img0,
+        (-5, +5): pg.transform.rotozoom(img0, 45, 0.9),
+        (0, +5): pg.transform.rotozoom(img, -90, 0.9),
+        (+5, +5): pg.transform.rotozoom(img, -45, 0.9),
+    }
+    bird_img = imgs[(-5, 0)]
+    bird_rct = bird_img.get_rect()
     bird_rct.center = 900, 400
+    delta = {
+        pg.K_UP: (0, -5),
+        pg.K_DOWN: (0, +5),
+        pg.K_LEFT: (-5, 0),
+        pg.K_RIGHT: (+5, 0),
+    }
     scroll = 0
     tmr = 0
     while True:
@@ -29,15 +46,15 @@ def main():
             scroll = 0
         screen.blit(bg_img, [scroll, 0])
         screen.blit(bg_img2, [scroll + WIDTH, 0])
-        if key_lst[pg.K_UP]:
-            bird_rct.move_ip(0, -5)
-        if key_lst[pg.K_DOWN]:
-            bird_rct.move_ip(0, +5)
-        if key_lst[pg.K_LEFT]:
-            bird_rct.move_ip(-5, 0)
-        if key_lst[pg.K_RIGHT]:
-            bird_rct.move_ip(+5, 0)
-        screen.blit(img, bird_rct)
+        bird_rct.move_ip(-5, 0)
+        if bird_rct.left < 0 or WIDTH < bird_rct.right or bird_rct.top < 0 or HEIGHT < bird_rct.bottom:
+            bird_rct.move_ip(5, 0)
+        for k, mv in delta.items():
+            if key_lst[k]:
+                bird_rct.move_ip(mv)
+                if bird_rct.left < 0 or WIDTH < bird_rct.right or bird_rct.top < 0 or HEIGHT < bird_rct.bottom:
+                    bird_rct.move_ip(-mv[0], -mv[1])
+        screen.blit(bird_img, bird_rct)
         pg.display.update()
         tmr += 1
         clock.tick(200)
