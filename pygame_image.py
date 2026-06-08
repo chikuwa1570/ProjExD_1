@@ -46,14 +46,17 @@ def main():
             scroll = 0
         screen.blit(bg_img, [scroll, 0])
         screen.blit(bg_img2, [scroll + WIDTH, 0])
-        bird_rct.move_ip(-5, 0)
-        if bird_rct.left < 0 or WIDTH < bird_rct.right or bird_rct.top < 0 or HEIGHT < bird_rct.bottom:
-            bird_rct.move_ip(5, 0)
+        sum_mv = [-5, 0]
         for k, mv in delta.items():
             if key_lst[k]:
-                bird_rct.move_ip(mv)
-                if bird_rct.left < 0 or WIDTH < bird_rct.right or bird_rct.top < 0 or HEIGHT < bird_rct.bottom:
-                    bird_rct.move_ip(-mv[0], -mv[1])
+                sum_mv[0] += mv[0]
+                sum_mv[1] += mv[1]
+        bird_rct.move_ip(sum_mv)
+        if bird_rct.left < 0 or WIDTH < bird_rct.right or bird_rct.top < 0 or HEIGHT < bird_rct.bottom:
+            bird_rct.move_ip(-sum_mv[0], -sum_mv[1])
+        mv_tuple = tuple(sum_mv)
+        if mv_tuple in imgs:
+            bird_img = imgs[mv_tuple]
         screen.blit(bird_img, bird_rct)
         pg.display.update()
         tmr += 1
